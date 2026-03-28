@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iNotes - Ultra Secure</title>
+    <link rel="shortcut icon" href="https://thumbs.dreamstime.com/b/safe-secure-sign-symbol-golden-seal-protect-technology-protection-icon-shield-security-cyber-315408623.jpg?w=768" type="image/x-icon">
+
+   <style>
+    /* 1. Umumiy sozlamalar */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body { 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; 
+        background: #000; 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        min-height: 100vh; 
+        color: white; 
+    }
+
+    /* 2. Responsive Konteyner */
+    .iphone { 
+        width: 100%; 
+        max-width: 400px; /* Kompyuterda telefondek ko'rinadi */
+        height: 100vh;    /* Telefonda butun ekranni egallaydi */
+        background: #1c1c1e; 
+        position: relative; 
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Kompyuter ekranlari uchun (Katta ekranlarda chekka qismlari yumaloq bo'ladi) */
+    @media (min-width: 500px) {
+        .iphone {
+            height: 800px;
+            border-radius: 40px;
+            border: 8px solid #3a3a3c;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+    }
+
+    /* 3. Ekran ichidagi kontent */
+    .screen { 
+        padding: 40px 20px; 
+        display: flex; 
+        flex-direction: column; 
+        height: 100%; 
+    }
+
+    h1 { font-size: 32px; margin-bottom: 20px; font-weight: 700; }
+
+    /* 4. Input va Tugmalar */
+    input, textarea { 
+        background: #2c2c2e; 
+        border: none; 
+        border-radius: 12px; 
+        padding: 15px; 
+        color: white; 
+        font-size: 16px; 
+        margin-bottom: 12px; 
+        width: 100%; 
+        outline: none;
+    }
+
+    input:focus { background: #3a3a3c; }
+
+    .btn { 
+        background: #ff9f0a; 
+        color: black; 
+        border: none; 
+        border-radius: 12px; 
+        padding: 16px; 
+        font-weight: bold; 
+        cursor: pointer; 
+        width: 100%; 
+        font-size: 16px; 
+        transition: 0.2s; 
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    /* 5. Zametkalar Ro'yxati */
+    #noteList { 
+        flex: 1; 
+        overflow-y: auto; 
+        margin-bottom: 15px;
+        padding-right: 5px;
+    }
+
+    /* Scrollbar (iPhone stilida) */
+    #noteList::-webkit-scrollbar { width: 4px; }
+    #noteList::-webkit-scrollbar-thumb { background: #3a3a3c; border-radius: 10px; }
+
+    .note-item { 
+        background: #2c2c2e; 
+        padding: 15px; 
+        border-radius: 14px; 
+        margin-bottom: 12px; 
+        animation: fadeIn 0.3s ease;
+    }
+
+    .note-cat { color: #8e8e93; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .note-body { font-size: 16px; margin-top: 6px; line-height: 1.4; }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #000; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: white; }
+        .iphone { width: 360px; height: 720px; background: #1c1c1e; border-radius: 45px; border: 8px solid #3a3a3c; overflow: hidden; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+        .screen { padding: 30px 20px; display: flex; flex-direction: column; height: 92%; }
+        h1 { font-size: 32px; margin-bottom: 20px; color: #fff; }
+        input, textarea { background: #2c2c2e; border: none; border-radius: 12px; padding: 15px; color: white; font-size: 16px; margin-bottom: 15px; width: 100%; box-sizing: border-box; }
+        .btn { background: #ff9f0a; color: black; border: none; border-radius: 12px; padding: 15px; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; transition: 0.3s; }
+        .btn:hover { background: #ffb340; }
+        .note-item { background: #2c2c2e; padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid #ff9f0a; }
+        .note-cat { color: #8e8e93; font-size: 12px; text-transform: uppercase; }
+        .note-body { font-size: 16px; margin-top: 5px; word-wrap: break-word; }
+        .hidden { display: none !important; }
+        .logout-btn { color: #ff453a; background: none; border: none; cursor: pointer; margin-top: 10px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="iphone">
+    <div id="auth-screen" class="screen">
+        <h1>Xavfsiz Kirish</h1>
+        <p style="color: #8e8e93;">Ma'lumotlar AES-256 bilan shifrlanadi</p>
+        <input type="text" id="user" placeholder="Login">
+        <input type="password" id="pass" placeholder="Master Parol">
+        <button class="btn" onclick="handleAuth()">KIRISH / REGISTRATSIYA</button>
+        <p style="font-size: 12px; color: #636366; margin-top: 20px;">Eslatma: Parolni yo'qotsangiz, ma'lumotlarni qayta tiklab bo'lmaydi!</p>
+    </div>
+
+    <div id="notes-screen" class="screen hidden">
+        <h1>Zametkalar</h1>
+        <div id="noteList" style="flex: 1; overflow-y: auto;"></div>
+        
+        <div style="margin-top: 10px;">
+            <input type="text" id="noteCat" placeholder="Kategoriya">
+            <textarea id="noteText" placeholder="Maxfiy ma'lumot..."></textarea>
+            <button class="btn" onclick="addNewNote()">SAQLASH</button>
+            <button class="logout-btn" onclick="location.reload()">Chiqish va Qulflash</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeUser = null;
+    let masterKey = ""; // Bu sening paroling, ma'lumotlarni ochish uchun ishlatiladi
+
+    function handleAuth() {
+        const u = document.getElementById('user').value;
+        const p = document.getElementById('pass').value;
+
+        if(!u || !p) return alert("Hamma joyni to'ldiring!");
+
+        const storedData = localStorage.getItem('vault_' + u);
+        masterKey = p; // Parolni vaqtinchalik xotirada saqlaymiz
+
+        if(storedData) {
+            // Tekshirish: Parol to'g'rimi?
+            try {
+                const decrypted = CryptoJS.AES.decrypt(storedData, masterKey).toString(CryptoJS.enc.Utf8);
+                if(!decrypted) throw new Error();
+                login(u);
+            } catch(e) {
+                alert("Parol noto'g'ri yoki ma'lumot buzilgan!");
+            }
+        } else {
+            // Yangi foydalanuvchi yaratish
+            if(confirm("Yangi akkaunt ochilsinmi?")) {
+                const encryptedInitial = CryptoJS.AES.encrypt("[]", masterKey).toString();
+                localStorage.setItem('vault_' + u, encryptedInitial);
+                login(u);
+            }
+        }
+    }
+
+
+function handleAuth() {
+    const u = document.getElementById('user').value;
+    const p = document.getElementById('pass').value;
+
+    if(!u || !p) return alert("Iltimos, login va parolni kiriting!");
+
+    // XAVFSIZLIK OGOHLANTIRISHI
+    const securityCheck = confirm(
+        "DIQQAT: Xavfsizlik qoidalari!\n\n" +
+        "1. Parolni murakkab qiling: 12345 yoki tug'ilgan kuningizni qo'ymang. Parol kamida 12 ta belgidan iborat bo'lsin.\n" +
+        "2. Parolni unutmang: Agar parolni yo'qotsangiz, ma'lumotlarni hech qachon qayta tiklab bo'lmaydi (chunki ular shifrlangan).\n\n" +
+        "Ushbu qoidalarga rozimisiz?"
+    );
+
+    if(!securityCheck) return; // Agar "Otkaz"ni bossa, davom etmaydi
+
+    const storedData = localStorage.getItem('vault_' + u);
+    masterKey = p; 
+
+    if(storedData) {
+        try {
+            // Shifrlangan ma'lumotni ochishga urinib ko'ramiz
+            const bytes = CryptoJS.AES.decrypt(storedData, masterKey);
+            const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+            
+            if(!decrypted || decrypted.trim() === "") throw new Error();
+            
+            login(u);
+        } catch(e) {
+            alert("Xatolik! Parol noto'g'ri yoki ma'lumotlar bazasi shikastlangan.");
+        }
+    } else {
+        // Yangi akkaunt
+        if(confirm("Yangi xavfsiz ombor yaratilsinmi?")) {
+            const encryptedInitial = CryptoJS.AES.encrypt("[]", masterKey).toString();
+            localStorage.setItem('vault_' + u, encryptedInitial);
+            login(u);
+        }
+    }
+}
+function handleAuth() {
+    const u = document.getElementById('user').value;
+    const p = document.getElementById('pass').value;
+
+    // 1. Bo'sh maydonlarni tekshirish
+    if(!u || !p) {
+        alert("Iltimos, login va parolni to'liq kiriting!");
+        return;
+    }
+
+    // 2. Parol murakkabligini majburiy tekshirish (12 ta belgi)
+    if(p.length < 12) {
+        alert("XAVFSIZLIK XATOSI:\nParol kamida 12 ta belgidan iborat bo'lishi shart!");
+        return;
+    }
+
+    // 3. Xavfsizlik deklaratsiyasi (Confirm)
+    const securityCheck = confirm(
+        "DIQQAT: Xavfsizlik qoidalari!\n\n" +
+        "1. Parolni murakkab qiling: 12345 yoki tug'ilgan kuningizni qo'ymang.\n" +
+        "2. Parolni unutmang: Agar parolni yo'qotsangiz, ma'lumotlarni hech qachon qayta tiklab bo'lmaydi.\n\n" +
+        "Ushbu shartlarga rozimisiz?"
+    );
+
+    if(!securityCheck) return; 
+
+    const storedData = localStorage.getItem('vault_' + u);
+    masterKey = p; 
+
+    if(storedData) {
+        try {
+            // Shifrlangan ma'lumotni ochish
+            const bytes = CryptoJS.AES.decrypt(storedData, masterKey);
+            const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+            
+            // Agar parol xato bo'lsa, decrypted bo'sh chiqadi
+            if(!decrypted || decrypted === "") {
+                throw new Error("Xato parol");
+            }
+            
+            login(u);
+        } catch(e) {
+            alert("Xatolik! Parol noto'g'ri yoki ma'lumotlar buzilgan.");
+        }
+    } else {
+        // Yangi akkaunt yaratish qismi
+        const createAccount = confirm("Bu login bilan akkaunt topilmadi. Yangi xavfsiz ombor yaratilsinmi?");
+        if(createAccount) {
+            const encryptedInitial = CryptoJS.AES.encrypt("[]", masterKey).toString();
+            localStorage.setItem('vault_' + u, encryptedInitial);
+            login(u);
+        }
+    }
+}
+
+    function login(u) {
+        activeUser = u;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('notes-screen').classList.remove('hidden');
+        displayNotes();
+    }
+
+    function addNewNote() {
+        const cat = document.getElementById('noteCat').value || "UMUMIY";
+        const text = document.getElementById('noteText').value;
+        if(!text) return;
+
+        // 1. Bazadan shifrlangan ma'lumotni olamiz
+        const encryptedData = localStorage.getItem('vault_' + activeUser);
+        // 2. Uni kalit (parol) bilan ochamiz
+        const decryptedData = CryptoJS.AES.decrypt(encryptedData, masterKey).toString(CryptoJS.enc.Utf8);
+        const notes = JSON.parse(decryptedData);
+
+        // 3. Yangi ma'lumot qo'shamiz
+        notes.push({ cat, text, date: new Date().toLocaleDateString() });
+
+        // 4. Qayta shifrlab, bazaga tiqamiz
+        const newEncrypted = CryptoJS.AES.encrypt(JSON.stringify(notes), masterKey).toString();
+        localStorage.setItem('vault_' + activeUser, newEncrypted);
+
+        document.getElementById('noteText').value = "";
+        displayNotes();
+    }
+
+    function displayNotes() {
+        const encryptedData = localStorage.getItem('vault_' + activeUser);
+        const decryptedData = CryptoJS.AES.decrypt(encryptedData, masterKey).toString(CryptoJS.enc.Utf8);
+        const notes = JSON.parse(decryptedData);
+        
+        const list = document.getElementById('noteList');
+        list.innerHTML = "";
+
+        notes.reverse().forEach(n => {
+            list.innerHTML += `
+                <div class="note-item">
+                    <div class="note-cat">${n.cat} • ${n.date}</div>
+                    <div class="note-body">${n.text}</div>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
